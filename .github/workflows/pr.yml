@@ -47,7 +47,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $version = (Get-Item 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe').VersionInfo.ProductVersion
+          # Tauri runs in the WebView2 runtime, whose version can differ from the Edge browser.
+          $webView2 = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $version = (Get-ItemProperty -Path $webView2 -Name pv -ErrorAction SilentlyContinue).pv
+          if (-not $version) {
+            $version = (Get-Item 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe').VersionInfo.ProductVersion
+          }
+          Write-Host "EdgeDriver version: $version"
           Invoke-WebRequest "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip" -OutFile driver.zip
           Expand-Archive driver.zip -DestinationPath edgedriver
           "$pwd\edgedriver" >> $env:GITHUB_PATH
