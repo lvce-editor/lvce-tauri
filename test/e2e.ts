@@ -236,7 +236,8 @@ try {
         }
       },
       {
-        timeout: 10000,
+        // One attempt can take more than 5 seconds on the Windows runner.
+        timeout: 30000,
         timeoutMsg: 'File → Open Folder did not invoke the folder picker',
       },
     )
